@@ -1,0 +1,34 @@
+# Publica o site em appcorridacerta.com.br (hospedagem KingHost) a cada push na main.
+# Envia por FTPS só os arquivos que mudaram (o estado fica em /www/.ftp-deploy-sync-state.json).
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#   FTP_USERNAME e FTP_PASSWORD = usuário e senha de FTP do KingHost.
+name: Publicar no KingHost
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-kinghost
+  cancel-in-progress: false
+
+jobs:
+  ftp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enviar por FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftp.web1176.kinghost.net
+          protocol: ftps
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /www/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .nojekyll
